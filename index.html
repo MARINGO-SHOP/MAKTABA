@@ -2,6 +2,9 @@
 <html lang="sw"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Maktaba">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -79,6 +82,19 @@ label{display:block;margin:8px 0;font-size:12px;font-weight:600;color:var(--mu)}
 .sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12.8px}th{background:var(--in);color:var(--mu);font-size:11px;text-transform:uppercase}td,th{border-bottom:1px solid var(--bd);padding:9px;text-align:left;white-space:nowrap}
 .auth-bg{min-height:100dvh;display:grid;place-items:center;padding:16px}.auth{width:100%;max-width:410px;padding:24px;border-radius:26px}.auth .logo{width:56px;height:56px;border-radius:18px;font-size:27px;margin:0 auto 12px}.po{display:none}
 @media print{header,nav,.np{display:none!important}.wrap{padding:0!important}body{padding:0;background:#fff;color:#000}.card{border:0;box-shadow:none}.po{display:block;border-bottom:2px solid #000;margin-bottom:12px}}
+
+html{overscroll-behavior-y:none;touch-action:manipulation}body{-webkit-touch-callout:none}
+#v{animation:fi .2s ease}@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#v{animation:none}}
+button:active{transform:scale(.97)}
+@media(max-width:639px){
+:root{--rail:0px}
+.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+nav{top:auto;left:0;right:0;bottom:0;width:100%;flex-direction:row;justify-content:space-around;align-items:stretch;gap:0;border-right:0;border-top:1px solid var(--bd);box-shadow:0 -4px 20px rgba(15,23,42,.07);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));overflow:visible}
+nav button{flex:1 1 0;min-width:0;min-height:52px;padding:4px 0;font-size:10px}
+nav button.on::before{left:50%;top:-6px;transform:translateX(-50%);width:24px;height:3px;border-radius:0 0 4px 4px}
+#t{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
 </style></head><body>
 <div id="app"></div><div id="m"></div><div id="t"></div>
 <script>
@@ -91,7 +107,7 @@ const daysLate=b=>b.returned?0:Math.max(0,Math.floor((new Date(today())-new Date
 const ls=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},setLs=(k,a)=>{try{localStorage.setItem(k,a)}catch(e){}};
 let lang=ls('lang','sw'),theme=ls('theme','auto'),school=ls('school',''),db,me=null,tab='dash',cb;
 const x=(e,s)=>lang==='sw'?s:e;
-const applyTheme=()=>theme==='auto'?document.documentElement.removeAttribute('data-theme'):document.documentElement.setAttribute('data-theme',theme);applyTheme();
+const applyTheme=()=>{theme==='auto'?document.documentElement.removeAttribute('data-theme'):document.documentElement.setAttribute('data-theme',theme);const dk=theme==='dark'||(theme==='auto'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),m=document.querySelector('meta[name=theme-color]');if(m&&m.setAttribute)m.setAttribute('content',dk?'#070b14':'#0f766e')};applyTheme();
 const STORES=['users','cats','res','mov','bor','logs'],S={};
 const COND=['New','Good','Fair','Damaged','Lost'],CL={New:'Mpya',Good:'Nzuri',Fair:'Wastani',Damaged:'Imeharibika',Lost:'Imepotea'},cl=c=>x(c,CL[c]);
 const RO={admin:['Administrator','Msimamizi Mkuu'],librarian:['Librarian','Mkutubi'],assistant:['Assistant librarian','Mkutubi Msaidizi'],viewer:['Viewer','Mtazamaji']},roleN=r=>RO[r][lang==='sw'?1:0];
@@ -198,7 +214,7 @@ RP.stk=['Stock levels','Kiwango cha stoo',()=>[['Code','Item','Received','Issued
 function repV(){$('#v').innerHTML=`<h2 class="np">${x('Reports & Analytics','Ripoti na Takwimu')}</h2><div class="card np">${sel('rk',x('Report','Ripoti'),Object.keys(RP).map(k=>[k,rt_(k)]),RK)}${RK==='per'?f('rp',x('Month (2026-12) or year (2026)','Mwezi (2026-12) au Mwaka (2026)'),RP_,'text','oninput="RP_=this.value;rt()"'):''}<div class="row"><button onclick="RK=v('rk');repV()">${x('Show','Onyesha')}</button><button class="sec" onclick="dlFile('library-'+RK+'-'+today()+'.csv',toCSV(RP[RK][2]()),'text/csv;charset=utf-8')">⬇ ${x('Download CSV','Pakua CSV')}</button><button class="sec" onclick="window.print()">🖨 ${x('Print / PDF','Chapisha / PDF')}</button><button class="sec" onclick="share(rt_(RK),toCSV(RP[RK][2]()))">${x('Copy text','Nakili')}</button></div></div><div class="card sc" id="rt"></div>`;rt()}
 function rt(){const R=RP[RK][2]();$('#rt').innerHTML=`<div class="po"><h2>${esc(school||x('School Library','Maktaba ya Shule'))}</h2>${esc(rt_(RK))} · ${today()}</div><h3>${esc(rt_(RK))}</h3><table><tr>${R[0].map(h=>`<th>${h}</th>`).join('')}</tr>${R.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>${R.length<2?`<p class="mu">${x('No records for this report.','Hakuna kumbukumbu kwa ripoti hii.')}</p>`:''}`}
 function moreV(){const B=(ic,l,fn,e='')=>`<button class="sec blk" onclick="${fn}"><span>${ic} ${l}</span>${e||'<span class="mu">›</span>'}</button>`,H=s=>`<div class="sec-h">${s}</div>`;
-$('#v').innerHTML=`<h2>${x('Settings','Mipangilio')}</h2><div class="card set-card">${H(x('Library','Maktaba'))}${can('usr')?B('🏫',x('School / Library name','Jina la Shule / Maktaba'),'schoolV()',`<span class="mu">${esc(school||'-')}</span>`):''}${can('cat')?B('🏷️',x('Categories','Makundi'),'catV()',`<span class="chip">${S.cats.length}</span>`):''}${can('usr')?B('👥',x('Users','Watumiaji'),'usrV()',`<span class="chip">${S.users.length}</span>`):''}${can('inv')||can('usr')?H('Data'):''}${can('inv')?B('📥',x('Import resources (CSV)','Ingiza rasilimali (CSV)'),'impV()'):''}${can('usr')?B('💾',x('Backup & Restore','Hifadhi nakala na Rejesha'),'bkV()'):''}${can('usr')?B('☁️',x('Cloud sync (Supabase)','Usawazishaji (Supabase)'),'syncV()',`<span class="chip">${syncState()}</span>`):''}${H(x('Account & display','Akaunti na muonekano'))}${B('👋',x('Greeting name','Jina la salamu'),'gnV()',`<span class="mu">${esc(ls('gname','Rainbow'))}</span>`)}${B('🔑',x('Change my password','Badili nenosiri langu'),'pwV()')}${B('🛟',x('New recovery key','Ufunguo mpya wa kurejesha'),'newKey()')}${B('🌐',x('Language: English (switch to Kiswahili)','Lugha: Kiswahili (badili kwenda English)'),'toggleLang()')}${B('🎨',x('Theme','Muonekano'),'cycleTheme()',`<span class="chip">${themeN()}</span>`)}<button class="bad blk" onclick="logout()"><span>🚪 ${x('Sign out','Ondoka')}</span></button></div>`}
+$('#v').innerHTML=`<h2>${x('Settings','Mipangilio')}</h2><div class="card set-card">${H(x('Library','Maktaba'))}${can('usr')?B('🏫',x('School / Library name','Jina la Shule / Maktaba'),'schoolV()',`<span class="mu">${esc(school||'-')}</span>`):''}${can('cat')?B('🏷️',x('Categories','Makundi'),'catV()',`<span class="chip">${S.cats.length}</span>`):''}${can('usr')?B('👥',x('Users','Watumiaji'),'usrV()',`<span class="chip">${S.users.length}</span>`):''}${can('inv')||can('usr')?H('Data'):''}${can('inv')?B('📥',x('Import resources (CSV)','Ingiza rasilimali (CSV)'),'impV()'):''}${can('usr')?B('💾',x('Backup & Restore','Hifadhi nakala na Rejesha'),'bkV()'):''}${can('usr')?B('☁️',x('Cloud sync (Supabase)','Usawazishaji (Supabase)'),'syncV()',`<span class="chip">${syncState()}</span>`):''}${H(x('Account & display','Akaunti na muonekano'))}${isStandalone()?'':B('📲',x('Install as app','Weka kama app'),'installApp()')}${B('👋',x('Greeting name','Jina la salamu'),'gnV()',`<span class="mu">${esc(ls('gname','Rainbow'))}</span>`)}${B('🔑',x('Change my password','Badili nenosiri langu'),'pwV()')}${B('🛟',x('New recovery key','Ufunguo mpya wa kurejesha'),'newKey()')}${B('🌐',x('Language: English (switch to Kiswahili)','Lugha: Kiswahili (badili kwenda English)'),'toggleLang()')}${B('🎨',x('Theme','Muonekano'),'cycleTheme()',`<span class="chip">${themeN()}</span>`)}<button class="bad blk" onclick="logout()"><span>🚪 ${x('Sign out','Ondoka')}</span></button></div>`}
 const schoolV=()=>modal(`<h3>${x('School / Library name','Jina la Shule / Maktaba')}</h3>${f('snm',x('Name','Jina'),school)}<div class="row"><button class="sec" onclick="closeM()">${BT()[0]}</button><button onclick="school=v('snm').trim();setLs('school',school);closeM();show()">${x('Save','Hifadhi')}</button></div>`);
 const pwV=()=>modal(`<h3>${x('Change my password','Badili nenosiri langu')}</h3>${f('cpw',x('New password (6+ characters)','Nenosiri jipya (herufi 6+)'),'','password')}<div class="row"><button class="sec" onclick="closeM()">${BT()[0]}</button><button onclick="doPw()">${x('Save','Hifadhi')}</button></div>`);
 async function doPw(){if(v('cpw').length<6)return toast(x('Password must be 6+ characters','Nenosiri liwe herufi 6+'));me.salt=uid();me.hash=await hp(v('cpw'),me.salt);await save('users',me);await log('Changed password','');closeM();toast(x('Password updated','Nenosiri limebadilishwa'))}
@@ -230,6 +246,16 @@ const wipeV=()=>modal(`<h3>⚠ ${x('Erase all data','Futa data zote')}</h3><p>${
 async function doWipe(){if(v('wp').trim()!=='DELETE')return toast(x('Type DELETE to confirm','Andika DELETE kuthibitisha'));for(const z of STORES){await tx(z,'readwrite',o=>o.clear());S[z]=[]}closeM();auth()}
 
 
+
+/* ---- Native feel: install, offline cache, back button, haptics ---- */
+let deferredInstall=null;
+const isStandalone=()=>(!!window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+addEventListener('appinstalled',()=>{deferredInstall=null;toast(x('App installed','App imewekwa'))});
+function installApp(){if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null})}else modal(`<h3>📲 ${x('Install as app','Weka kama app')}</h3><p class="mu">${x('Open the browser menu (⋮) and tap "Install app" or "Add to Home screen".','Fungua menyu ya kivinjari (⋮) kisha bonyeza "Install app" au "Add to Home screen".')}</p><div class="row"><button onclick="closeM()">${x('OK','Sawa')}</button></div>`)}
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(isStandalone()){history.replaceState({a:0},'');history.pushState({a:1},'');addEventListener('popstate',()=>{if($('#m').innerHTML){closeM();history.pushState({a:1},'');return}if(me&&tab!=='dash'){tab='dash';show();history.pushState({a:1},'');return}history.back()})}
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('button')&&navigator.vibrate)navigator.vibrate(8)});
 /* ---- Stock (consumables: issued out, not returned) ---- */
 let SQ='';
 const lowOf=r=>!!r.cons&&r.qtyAvailable<=((r.min!==undefined&&r.min!==null&&r.min!=='')?+r.min:5);
